@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG de Valoria — MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+  <!-- Entrada rápida (sem login) -->
+  <div id="onboarding-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Bem-vindo a Valoria</h2>
+      <p>Escolha seu nome e sua Ordem para abrir <strong>A Crônica de Valoria</strong>.</p>
+      <label for="input-name">Nome do Iniciado</label>
+      <input id="input-name" type="text" maxlength="28" placeholder="Ex.: Arthur Pendelton" />
+      <label for="select-house">Ordem</label>
+      <select id="select-house"></select>
+      <button id="btn-start-game" class="btn btn-gold" type="button">Entrar no Jornal</button>
+    </div>
+  </div>
+
+  <!-- Escolha de Profissão ao atingir o nível máximo -->
+  <div id="profession-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Formatura: Escolha sua Profissão</h2>
+      <p>Você alcançou o nível máximo do MVP. Escolha seu caminho definitivo:</p>
+      <div id="profession-options" class="profession-grid"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <button id="btn-menu" class="btn" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <h1 id="hud-name">Aprendiz</h1>
+      <span id="hud-house">Ordem</span>
+    </div>
+    <div class="hud-stats">
+      <div class="pill"><span>Nível</span><strong id="hud-level">1</strong></div>
+      <div class="pill ok"><span>Energia</span><strong id="hud-energy">100/100</strong><small id="hud-timer">cheia</small></div>
+      <div class="pill danger"><span>Vida</span><strong id="hud-hp">100/100</strong></div>
+      <div class="pill gold"><span>Moedas</span><strong id="hud-gold">100 M$</strong></div>
+      <div class="pill"><span>XP</span><strong id="hud-xp">0/100</strong></div>
+      <div class="pill ok"><span>Proteção</span><strong id="hud-protection">3d</strong></div>
+    </div>
+  </header>
+
+  <div id="menu-shade"></div>
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegação principal">
+      <button class="nav-btn" data-tab="feedback">Sugestões</button>
+      <button class="nav-btn active" data-tab="newspaper">A Crônica de Valoria</button>
+      <button class="nav-btn" data-tab="profile">Perfil</button>
+      <button class="nav-btn" data-tab="training">Academia de Valoria</button>
+      <button class="nav-btn" data-tab="missions">Missões</button>
+      
+      <button class="nav-btn" data-tab="hunts">Caçadas</button>
+      <button class="nav-btn" data-tab="shop">Galeria das Arcadas</button>
+      <button class="nav-btn" data-tab="pastimes">Passatempos</button>
+      <button class="nav-btn" data-tab="duels">Arena de Duelos</button>
+    </nav>
+
+    <main class="content">
+      <section id="day-bar" class="panel day-bar"></section>
+
+      <!-- ABA 1: JORNAL (ABERTURA) -->
+      <section id="tab-newspaper" class="panel tab-panel active prophet">
+        <h2 class="masthead">A Crônica de Valoria</h2>
+        <div class="dateline"><span>Edição da manhã</span><span>O jornal do reino</span><span>Preço: 5 moedas</span></div>
+        <h3 class="headline" id="headline"></h3>
+        <p class="byline">Por Clara Vance, correspondente especial</p>
+        <div class="columns">
+          <figure class="moving-photo">
+            <div class="scene" data-weather="rain" role="img" aria-label="Foto animada de uma cidadela à noite com um falcão voando">
+              <span class="moon"></span>
+              <div class="mist" aria-hidden="true"></div>
+              <div class="rain" aria-hidden="true"></div>
+              <div class="owl-track">
+                <span class="owl-sprite">🦉</span>
+              </div>
+              <span class="castle"></span>
+              <div class="castle-lights" aria-hidden="true"></div>
+            </div>
+            <figcaption id="weather-caption">A cidadela na noite passada. O mensageiro se recusou a dar entrevista.</figcaption>
+          </figure>
+          <p class="lead">Fontes que juram não ser retratos fofoqueiros afirmam que um novo nome circula pelos corredores. Seria talento ou apenas sorte de principiante? Esta repórter tem suas dúvidas.</p>
+          <h4>Últimas de Valoria</h4>
+          <div id="news-updates"></div>
+          <h4>Guia do calouro</h4>
+          <p>Treine na Academia de Valoria, cace criaturas e desafie rivais. Caçadas e duelos difíceis gastam mais energia. No nível 5 você escolhe sua profissão. A energia volta 1 ponto a cada 5 minutos, mesmo com o jogo fechado.</p>
+        </div>
+      </section>
+
+      <!-- ABA 2: PERFIL -->
+      <section id="tab-profile" class="panel tab-panel">
+        <h2>Perfil do Iniciado</h2>
+        <div class="profile-grid">
+          <div class="subcard">
+            <h3>Dados</h3>
+            <p><strong>Nome:</strong> <span id="prof-name"></span></p>
+            <p><strong>Ordem:</strong> <span id="prof-house"></span></p>
+            <p><strong>Título:</strong> <span id="prof-title"></span></p>
+            <p><strong>Profissão:</strong> <span id="prof-profession"></span></p>
+            <p><strong>Espírito:</strong> <span id="prof-patronus"></span></p>
+          </div>
+          <div class="subcard">
+            <h3>Poder Calculado</h3>
+            <p><strong>Poder de Duelo:</strong> <span id="prof-duel-power"></span></p>
+            <p><strong>Poder de Caçada:</strong> <span id="prof-hunt-power"></span></p>
+            <p><strong>Histórico:</strong> <span id="prof-record"></span></p>
+          </div>
+        </div>
+
+        <button id="btn-heal" class="btn mt-16" type="button"></button>
+
+        <div class="subcard mt-16">
+          <h3>Equipamento Inicial (5 slots)</h3>
+          <div id="equipment-list" class="equip-grid"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: TREINO -->
+      <section id="tab-training" class="panel tab-panel">
+        <h2>Academia de Valoria — Treino de Atributos</h2>
+        <p class="hint">Custo: 10 de energia por treino. Escala: &lt;50 = 1 aula/pt · 50–99 = 2 aulas/pt · 100+ = 3 aulas/pt.</p>
+        <div id="training-list" class="cards-grid"></div>
+      </section>
+
+      <section id="tab-missions" class="panel tab-panel">
+        <h2>Missões</h2>
+        <p class="hint">Ficam mais difíceis e gastam mais energia conforme você sobe de nível. Sem energia? Estude na Academia, sem custo, a cada 5 minutos.</p>
+        <div id="missions-list" class="cards-grid"></div>
+        <button id="btn-potion" class="btn mt-16" type="button"></button>
+      </section>
+
+      <section id="tab-shop" class="panel tab-panel">
+        <h2>Galeria das Arcadas</h2>
+        <div id="shop-list" class="cards-grid"></div>
+        <div class="subcard mt-16">
+          <h3>Jogo dos Três Frascos</h3>
+          <p id="game-info"></p>
+          <button class="btn" data-vial="1" type="button">Frasco 1</button>
+          <button class="btn" data-vial="2" type="button">Frasco 2</button>
+          <button class="btn" data-vial="3" type="button">Frasco 3</button>
+        </div>
+      </section>
+
+      <section id="tab-pastimes" class="panel tab-panel">
+        <h2>Passatempos</h2>
+        <div class="subcard">
+          <h3>Xadrez Arcano</h3>
+          <p id="chess-status"></p>
+          <div id="chess-board"></div>
+          <label for="chess-level">Adversário</label>
+          <select id="chess-level">
+            <option value="1">Novato (fácil)</option>
+            <option value="2">Veterano (médio)</option>
+            <option value="3">Grão-Mestre (difícil)</option>
+          </select>
+          <button id="btn-chess-new" class="btn btn-small" type="button">Nova partida</button>
+        </div>
+        <div class="subcard mt-16">
+          <h3>Corrida nos Céus</h3>
+          <p id="quidditch-info"></p>
+          <canvas id="quidditch-canvas" width="360" height="460"></canvas>
+          <button id="btn-quidditch" class="btn btn-gold" type="button">Jogar Corrida nos Céus</button>
+        </div>
+      </section>
+
+      <section id="tab-feedback" class="panel tab-panel feedback">
+      <h2>Sugestões e comentários</h2>
+      <p class="hint">Conte o que gostou, o que deu errado ou o que quer ver no jogo. A mensagem vai por e-mail para a equipe, pelo serviço FormSubmit.</p>
+      <label for="fb-type">Assunto</label>
+      <select id="fb-type"><option>Sugestão de melhoria</option><option>Problema encontrado</option><option>Comentário</option></select>
+      <label for="fb-name">Nome (opcional)</label>
+      <input id="fb-name" type="text" maxlength="40" />
+      <label for="fb-email">Seu e-mail, se quiser resposta (opcional)</label>
+      <input id="fb-email" type="email" maxlength="80" />
+      <label for="fb-message">Mensagem</label>
+      <textarea id="fb-message" rows="6" maxlength="1500"></textarea>
+      <input id="fb-trap" type="text" class="hidden" tabindex="-1" autocomplete="off" />
+      <button id="btn-feedback" class="btn btn-gold" type="button">Enviar</button>
+      <p id="fb-status" role="status"></p>
+    </section>
+
+      <!-- ABA 4: CAÇADAS -->
+      <section id="tab-hunts" class="panel tab-panel">
+        <h2>Caçadas Evolutivas</h2>
+        <p class="hint">Combate por turnos: a energia é gasta ao entrar. Atacar recupera 1 de Foco.</p>
+        <div id="combat-box" class="combat-box"></div>
+        <div id="hunts-list" class="cards-grid"></div>
+      </section>
+
+      <!-- ABA 5: DUELOS -->
+      <section id="tab-duels" class="panel tab-panel">
+        <h2>Arena de Duelos (vs IA)</h2>
+        <p class="hint">Rivais mais fortes gastam mais energia. Teste seu Poder de Duelo contra rivais.</p>
+        <div id="duels-list" class="cards-grid"></div>
+      </section>
+
+      <!-- RODAPÉ DE TESTE + REGISTRO -->
+      <section class="panel mt-16">
+        <div class="toolbar">
+          <h2>Registro de Ações</h2>
+          <div class="toolbar-actions">
+            <button id="btn-refill-test" class="btn btn-small" type="button">+30 Energia (Teste)</button>
+            <button id="btn-reset" class="btn btn-small btn-danger" type="button">Resetar Save</button>
+          </div>
+        </div>
+        <ul id="action-log" class="action-log"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/xadrez.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
